@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Context manager",
+    "description": "In Settings → Context manager, choose effective token budgets for Codex subscription models, then preview and confirm the changes. Requires dsh-codex-subscription. Model limits still apply; the compaction estimate is read-only. Changes affect the whole profile and persist when disabled. Restore the original settings before removing the plugin if needed.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,31 @@
+# Dependencies and generated release artifacts
+node_modules/
+coverage/
+.nyc_output/
+dist/
+*.tgz
+*.zip
+
+# Local configuration and credentials
+.dsh/
+.env
+.env.*
+.npmrc
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Diagnostics, backups and scratch files
+*.log
+*.bak
+*.tmp
+*.local
+backups/
+tmp/
+
+# Editors and desktop metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="dcm-window" x1="9" y1="9" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#589FE9"/>
+      <stop offset="1" stop-color="#4357C8"/>
+    </linearGradient>
+  </defs>
+  <path d="M11 8h14a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9l-5 4v-4a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4Z" fill="url(#dcm-window)"/>
+  <path d="M12 18a6 6 0 0 1 12 0" stroke="#FFF" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="m18 20 3.6-4.6" stroke="#95F2D4" stroke-width="2.3" stroke-linecap="round"/>
+  <circle cx="18" cy="20" r="1.9" fill="#95F2D4"/>
+</svg>
