@@ -1,1 +1,1 @@
-![Previewing different effective context budgets for three models before applying them together.](preview.svg)
+![Select one provider and preview different context budgets for its models before confirming.](preview.svg)

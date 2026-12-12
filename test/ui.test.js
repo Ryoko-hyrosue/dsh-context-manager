@@ -86,7 +86,9 @@ const catalog = ['alpha', 'beta', 'gpt-5.6-a', 'gpt-5.6-b', 'gpt-5.3-codex-spark
   standard: 256000, maximum: 600000, maxRaw: 600000, percent: 95,
 }));
 const config = readContext({ contextMode: 'standard', customContextModels: {}, disabledModels: ['off'] });
-const current = { revision: 'r1', mode: 'standard', writable: true, backup: null, models: rowsFor(catalog, config) };
+const providerId = 'openai-codex';
+const current = { revision: 'r1', mode: 'standard', writable: true, backup: null, models: rowsFor(catalog, config),
+  providerId, providers: [{ id: providerId, name: 'Codex', kind: 'codex', available: true }] };
 const ok = value => ({ ok: true, value });
 function fixture(data = current, intercept) {
   const calls = [];
@@ -99,10 +101,11 @@ function fixture(data = current, intercept) {
       if (override) return override;
       if (action === 'getState') return ok(data);
       if (action === 'preview') {
-        const result = plan(catalog, config, payload, { contextMode: 'extended', customContextModels: {} });
+        const { providerId, ...target } = payload;
+        const result = plan(catalog, config, target, { contextMode: 'extended', customContextModels: {} });
         committed = { ...data, mode: result.next.contextMode, models: result.models, revision: 'r2',
           backup: payload.mode === 'restore' ? null : { conflict: false } };
-        return ok({ revision: data.revision, mode: payload.mode, models: result.models, nextMode: result.next.contextMode,
+        return ok({ providerId, revision: data.revision, mode: payload.mode, models: result.models, nextMode: result.next.contextMode,
           previewId: 'p1', changed: result.changed, changedGroups: Object.keys(result.next.customContextModels),
           overrideChanges: Object.entries(result.next.customContextModels).map(([group, after]) => ({ group, before: null, after })) });
       }
@@ -138,7 +141,7 @@ test('all presets and per-group overrides share one preview, never a write', asy
     editor.edit('gpt-5.6', choose('custom', '300001'));
     await editor.preview();
     assert.deepEqual(calls.at(-1), {
-      channel: '/api', method: `${id}/preview`, payload: { revision: 'r1', mode: 'custom', tokens: size * 1000,
+      channel: '/api', method: `${id}/preview`, payload: { providerId, revision: 'r1', mode: 'custom', tokens: size * 1000,
         overrides: [{ model: 'beta', mode: 'maximum' }, { model: 'gpt-5.6-a', mode: 'custom', tokens: 300001 }] },
     });
     const { preview } = snapshot();
@@ -160,7 +163,7 @@ test('selected-only changes preserve all other groups and require an exact live 
   editor.edit('beta', choose('128K'));
   await editor.preview();
   const { preview } = snapshot();
-  assert.deepEqual(calls.at(-1).payload, { revision: 'r1', mode: 'selected', overrides: [{ model: 'beta', mode: 'custom', tokens: 128000 }] });
+  assert.deepEqual(calls.at(-1).payload, { providerId, revision: 'r1', mode: 'selected', overrides: [{ model: 'beta', mode: 'custom', tokens: 128000 }] });
   assert.deepEqual(preview.models.filter(m => m.changed).map(m => m.id), ['beta']);
   await editor.confirm({ ...preview });
   assert.equal(calls.length, 2);
@@ -177,7 +180,10 @@ test('backup restore is isolated from the draft and requires a separate confirma
   await editor.refresh();
   editor.edit(null, choose('custom', 'broken'));
   await editor.preview(true);
-  assert.deepEqual(calls[1].payload, { revision: 'r1', mode: 'restore' });
+  assert.equal(snapshot().pending.action, 'restore');
+  assert.equal(calls.length, 1);
+  await editor.discardDraft();
+  assert.deepEqual(calls[1].payload, { providerId, revision: 'r1', mode: 'restore' });
   assert.equal(calls.length, 2);
   await editor.confirm(snapshot().preview);
   assert.equal(snapshot().notice, 'restored');
@@ -193,7 +199,7 @@ test('read-only, backup conflict, locked-only and unchanged selections cannot be
     assert.equal(calls.length, 1);
   }
   const { editor, calls, snapshot } = fixture(current, action => action === 'preview' && ok({
-    revision: 'r1', mode: 'maximum', changed: false, models: current.models, nextMode: 'custom', changedGroups: [], overrideChanges: [],
+    providerId, revision: 'r1', mode: 'maximum', changed: false, models: current.models, nextMode: 'custom', changedGroups: [], overrideChanges: [],
   }));
   await editor.refresh();
   editor.edit('off', choose('maximum'));
@@ -207,7 +213,7 @@ test('read-only, backup conflict, locked-only and unchanged selections cannot be
 
 test('unexpected selected-only changes are blocked and write errors invalidate the preview', async () => {
   const mismatch = fixture(current, action => action === 'preview' && ok({
-    revision: 'r1', mode: 'selected', previewId: 'p', changed: true, nextMode: 'custom', changedGroups: [], overrideChanges: [],
+    providerId, revision: 'r1', mode: 'selected', previewId: 'p', changed: true, nextMode: 'custom', changedGroups: [], overrideChanges: [],
     models: current.models.map(m => ({ ...m, changed: true })),
   }));
   await mismatch.editor.refresh();

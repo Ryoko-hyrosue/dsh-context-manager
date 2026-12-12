@@ -6,7 +6,7 @@ import { ContextError, isRecord } from './lib/policy.js'
 import { ContextManager } from './lib/service.js'
 
 export const name = 'dsh-context-manager'
-export const inject = ['settings', 'connection', 'tools']
+export const inject = ['settings', 'connection', 'tools', 'llm']
 const actions = ['getState', 'preview', 'apply']
 const toolName = 'dsh_context_manager'
 
@@ -45,22 +45,24 @@ function route(manager, action) {
 function agentTool(ctx, manager) {
   const target = {
     model: { type: 'string', description: 'Listed model ID. Omit for all adjustable groups.' },
-    tokens: { type: 'integer', description: 'Positive effective token count, only for custom.' },
+    tokens: { type: 'integer', description: 'Positive effective context tokens for custom. Verify service limits when maxEffective is unknown.' },
+    maxTokens: { type: 'integer', description: 'Native routes only: positive output default, required for output mode; optional with custom or maximum.' },
   }
   return {
     name: toolName,
-    description: 'Inspect Codex context windows or preview a profile-wide change. Show the preview before applying. Apply only on explicit user request; DSH must approve each write, including restoration.',
+    description: 'Inspect configured providers and preview model context or output changes for one provider. Budget checks estimate default DSH Basic compaction, not live request reservations. Show the preview before applying. DSH must approve every explicit write or restore.',
     parameters: {
       type: 'object', required: ['action'], additionalProperties: false,
       properties: {
         action: { type: 'string', enum: actions },
+        providerId: { type: 'string', description: 'Select an ID from getState.providers. For preview use the providerId paired with the current revision. Omit on apply.' },
         revision: { type: 'string', description: 'For preview, use the revision from getState.' },
-        mode: { type: 'string', enum: ['custom', 'maximum', 'selected', 'restore'], description: 'Preview a target, only selected overrides, or the saved baseline.' },
+        mode: { type: 'string', enum: ['custom', 'maximum', 'output', 'selected', 'restore'], description: 'Preview a context target, output only, selected overrides or the provider baseline. Bulk maximum skips unknown limits.' },
         ...target,
         overrides: {
           type: 'array', description: 'One entry per group for selected mode or to override global targets.',
           items: { type: 'object', additionalProperties: false, required: ['model', 'mode'],
-            properties: { ...target, mode: { type: 'string', enum: ['custom', 'maximum'] } } },
+            properties: { ...target, mode: { type: 'string', enum: ['custom', 'maximum', 'output'] } } },
         },
         previewId: { type: 'string', description: 'For apply, use a changed preview less than five minutes old.' },
         confirm: { type: 'boolean', description: 'Required true for apply after user confirmation.' },
@@ -88,10 +90,12 @@ function agentTool(ctx, manager) {
 
 export function apply(ctx) {
   const home = dshHome()
+  const profile = ctx.settings.documentPath
   const manager = new ContextManager({
-    settings: ctx.settings,
+    ctx,
     catalog: async signal => loadCatalog(home, await activeDirectory(ctx.connection, signal), signal),
-    store: backupStore(home, ctx.settings.documentPath),
+    // Preserve the original Codex journal path across a v1 upgrade.
+    storeFor: route => backupStore(home, route.kind === 'codex' ? profile : [profile, route.entry.settingsNs, route.id]),
   })
   for (const action of actions) ctx.effect(() => ctx.connection.fetch.register(route(manager, action)))
   ctx.effect(() => ctx.tools.register(agentTool(ctx, manager)))

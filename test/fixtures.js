@@ -80,6 +80,7 @@ export async function fixture(t, user = {}, base = {}) {
       },
     },
   }
+  mounted.ctx = ctx
   mounted.restart = () => {
     const old = process.env.DSH_HOME
     process.env.DSH_HOME = home

@@ -10,10 +10,19 @@
     </linearGradient>
   </defs>
   <rect width="640" height="300" rx="24" fill="url(#dcm-surface)"/>
-  <path d="M91 65h131a32 32 0 0 1 32 32v82a32 32 0 0 1-32 32h-79l-42 32v-32H91a32 32 0 0 1-32-32V97a32 32 0 0 1 32-32Z" fill="url(#dcm-scale)"/>
-  <path d="M103 153a53.5 53.5 0 0 1 107 0" stroke="#FFF" stroke-width="16" stroke-linecap="round"/>
-  <path d="m156.5 166 30-42" stroke="#95F2D4" stroke-width="14" stroke-linecap="round"/>
-  <circle cx="156.5" cy="166" r="13" fill="#95F2D4"/>
+  <g fill="#FFF" stroke="#C7D8EE" stroke-width="2">
+    <rect x="36" y="48" width="56" height="52" rx="16"/>
+    <rect x="36" y="176" width="56" height="52" rx="16"/>
+  </g>
+  <circle cx="64" cy="74" r="11" fill="none" stroke="#849BC2" stroke-width="5"/>
+  <path d="M64 188l14 24H50Z" fill="#849BC2" stroke="#849BC2" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M92 138h44" stroke="#168778" stroke-width="5"/>
+  <rect x="36" y="112" width="56" height="52" rx="16" fill="#168778"/>
+  <path d="M64 124l14 14-14 14-14-14Z" fill="#FFF"/>
+  <path d="M151 90h80a23 23 0 0 1 23 23v50a23 23 0 0 1-23 23h-48l-29 23v-23h-3a23 23 0 0 1-23-23v-50a23 23 0 0 1 23-23Z" fill="url(#dcm-scale)"/>
+  <path d="M157 148a34 34 0 0 1 68 0" stroke="#FFF" stroke-width="11" stroke-linecap="round"/>
+  <path d="m191 157 19-27" stroke="#95F2D4" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="191" cy="157" r="9" fill="#95F2D4"/>
   <path d="M254 138h18a18 18 0 0 0 18-18V92a18 18 0 0 1 18-18h18m-72 64h72m-54 0a18 18 0 0 1 18 18v28a18 18 0 0 0 18 18h18" stroke="#849BC2" stroke-width="4"/>
   <g fill="#FFF" stroke="#D0DFEF" stroke-width="2">
     <rect x="318" y="48" width="254" height="52" rx="16"/>
